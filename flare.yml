@@ -1,0 +1,15 @@
+# flare.yml: voice-order-evals CI on Flare (native pipeline, docs/PIPELINES.md in flare-actions).
+# Mirrors .github/workflows/ci.yml step for step. The node 20/22 matrix becomes one run on the
+# runner's node: a native pipeline has no setup-node and cannot install a second toolchain.
+jobs:
+  test:
+    steps:
+      - run: node --version
+      - run: npm test
+      - run: node bin/voe.mjs score examples/runs-good.jsonl
+      - run: |
+          set +e
+          node bin/voe.mjs score examples/runs-flawed.jsonl
+          code=$?
+          set -e
+          test "$code" -eq 1
